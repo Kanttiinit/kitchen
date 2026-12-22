@@ -174,16 +174,11 @@
   menuUrl: 'https://unicafe.fi/wp-json/swiss/v1/restaurants?lang=%lang%#metsatalo'
   address: 'Fabianinkatu 39, 00170 Helsinki'
   openingHours:
-    - - 1030
-      - 1430
-    - - 1030
-      - 1430
-    - - 1030
-      - 1430
-    - - 1030
-      - 1430
-    - - 1030
-      - 1430
+    - null
+    - null
+    - null
+    - null
+    - null
     - null
     - null
 - id: 17
