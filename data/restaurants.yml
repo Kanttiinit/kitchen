@@ -596,18 +596,15 @@
   openingHours:
     - - 1100
       - 1500
+    - null
     - - 1100
       - 1500
     - - 1100
       - 1500
     - - 1100
       - 1500
-    - - 1100
-      - 1500
-    - - 1100
-      - 1500
-    - - 1100
-      - 1500
+    - null
+    - null
 - id: 53
   name_i18n:
     fi: Musiikkitalon Klubi
