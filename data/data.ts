@@ -16,6 +16,14 @@ export type Area = z.infer<typeof areaSchema>;
 
 export const openingHoursSchema = z.array(z.union([z.tuple([z.number(), z.number()]), z.null()]));
 
+export const specialOpeningHoursSchema = z.object({
+  from: z.iso.date(),
+  to: z.iso.date(),
+  hours: openingHoursSchema.element,
+}).strict().refine((o) => o.from <= o.to, { error: '"to" must not be before "from".' });
+
+export type SpecialOpeningHours = z.infer<typeof specialOpeningHoursSchema>;
+
 export const restaurantSchema = z.object({
   id: z.number().int(),
   name_i18n: i18nString,
@@ -27,6 +35,7 @@ export const restaurantSchema = z.object({
   menuUrl: z.url(),
   address: z.string(),
   openingHours: openingHoursSchema,
+  specialOpeningHours: z.array(specialOpeningHoursSchema).optional(),
 }).strict();
 
 export type Restaurant = z.infer<typeof restaurantSchema>;

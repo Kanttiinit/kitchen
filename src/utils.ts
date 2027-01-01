@@ -1,4 +1,7 @@
 import { createMiddleware } from 'hono/factory';
+import moment from 'moment';
+
+import type { Restaurant, SpecialOpeningHours } from '../data/data.ts';
 
 export function formatIds(idString: string) {
   return (
@@ -16,6 +19,18 @@ export function formatHours(hours: [number, number] | undefined | null) {
   }
 
   return `${formatHour(hours[0])} - ${formatHour(hours[1])}`;
+}
+
+export function resolveOpeningHours(
+  openingHours: Restaurant['openingHours'],
+  specialHours: SpecialOpeningHours[] = [],
+  today = moment(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Helsinki' })),
+) {
+  return openingHours.map((hours, i) => {
+    const date = moment(today).add((i + 8 - today.isoWeekday()) % 7, 'days').format('YYYY-MM-DD');
+    const special = specialHours.find((o) => o.from <= date && date <= o.to);
+    return special ? special.hours : hours;
+  });
 }
 
 export function formatFields(node: unknown, lang: 'fi' | 'en'): unknown {
@@ -44,7 +59,9 @@ export function formatFields(node: unknown, lang: 'fi' | 'en'): unknown {
       const picked = lang in map ? map[lang] : (fallbackKey !== undefined ? map[fallbackKey] : null);
       output[normalizedKey] = formatFields(picked, lang);
     } else if (key === 'openingHours') {
-      output[key] = (value as any).map(formatHours);
+      output[key] = resolveOpeningHours(value as any, obj.specialOpeningHours as any).map(formatHours);
+    } else if (key === 'specialOpeningHours') {
+      continue;
     } else {
       output[key] = formatFields(value, lang);
     }

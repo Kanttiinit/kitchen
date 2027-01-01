@@ -22,6 +22,24 @@ When running the server (either via `deno run dev` or `deno test --allow-all`), 
 
 See "adding a menu parser" below if a parser for the restaurant's menu format doesn't exist yet.
 
+## Special opening hours
+
+For holidays and other temporary changes, add `specialOpeningHours` (in Finnish: poikkeusaukioloajat) to the restaurant.
+Both dates are inclusive, and `hours: null` means closed. The API applies them to `openingHours` for today and the next
+six days.
+
+```yaml
+specialOpeningHours:
+  - from: '2026-12-24'
+    to: '2026-12-26'
+    hours: null
+  - from: '2026-12-31'
+    to: '2026-12-31'
+    hours:
+      - 1100
+      - 1300
+```
+
 ## Adding a menu parser
 
 To add a new menu parser, add a file with the name of the parser to `src/menu-parser/parsers`. The file should default

@@ -1094,6 +1094,10 @@
       - 1500
     - null
     - null
+  specialOpeningHours:
+    - from: '2027-01-01'
+      to: '2027-01-05'
+      hours: null
 - id: 85
   name_i18n:
     fi: Kamu
