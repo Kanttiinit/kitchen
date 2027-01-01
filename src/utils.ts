@@ -25,7 +25,7 @@ export function formatHours(hours: [number, number] | undefined | null) {
 export function resolveOpeningHours(
   openingHours: Restaurant['openingHours'],
   overrides: OpeningHoursOverride[] = [],
-  today = moment(),
+  today = moment(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Helsinki' })),
 ) {
   return openingHours.map((hours, i) => {
     const date = moment(today).add((i + 8 - today.isoWeekday()) % 7, 'days').format('YYYY-MM-DD');

@@ -68,6 +68,9 @@ const models = {
           .filter(([, prev, next]) => prev !== next)
           .map(([weekday, prev, next]) => `${weekday}: ${prev} -> ${next}`)
           .join('\n');
+        for (const { from, to, hours } of restaurant.openingHoursOverrides ?? []) {
+          formattedChange += `\nNot changed, override ${from} - ${to}: ${formatHours(hours) ?? 'closed'}`;
+        }
       }
 
       if (change.address) {
