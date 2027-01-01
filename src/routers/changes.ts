@@ -10,7 +10,7 @@ import { sql } from 'kysely';
 import * as environment from '../environment.ts';
 import { db } from '../db.ts';
 import { openingHoursSchema, restaurants, restaurantSchema } from '../../data/data.ts';
-import { formatHours } from '../utils.ts';
+import { formatHours, resolveOpeningHours } from '../utils.ts';
 
 const chatId = environment.telegramModeratorChatId ?? '';
 const botToken = environment.telegramBotToken ?? '';
@@ -172,11 +172,19 @@ async function createChange(dataType: 'restaurant', filter: unknown, change: unk
   }
   const modelChange = model.changeSchema.parse(change);
   const modelFilter = model.filterSchema.parse(filter);
+  // Clients send back the hours they were shown. Keep a temporary override out of the weekly hours.
+  const restaurant = restaurants.find((r) => r.id === modelFilter.id);
+  if (restaurant?.openingHoursOverrides && modelChange.openingHours) {
+    const shown = resolveOpeningHours(restaurant.openingHours, restaurant.openingHoursOverrides);
+    modelChange.openingHours = modelChange.openingHours.map((hours, i) =>
+      formatHours(hours) === formatHours(shown[i]) ? restaurant.openingHours[i] : hours
+    );
+  }
   const dbChange = await db.insertInto('changes')
     .values({
       data_type: dataType,
       filter: JSON.stringify(filter),
-      change: JSON.stringify(change),
+      change: JSON.stringify(modelChange),
     })
     .returningAll()
     .executeTakeFirst();

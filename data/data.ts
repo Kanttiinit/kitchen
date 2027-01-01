@@ -16,6 +16,15 @@ export type Area = z.infer<typeof areaSchema>;
 
 export const openingHoursSchema = z.array(z.union([z.tuple([z.number(), z.number()]), z.null()]));
 
+// Dated exceptions to the weekly openingHours, e.g. holidays. Both dates are inclusive, null hours means closed.
+export const openingHoursOverrideSchema = z.object({
+  from: z.iso.date(),
+  to: z.iso.date(),
+  hours: openingHoursSchema.element,
+}).strict().refine((o) => o.from <= o.to, { error: '"to" must not be before "from".' });
+
+export type OpeningHoursOverride = z.infer<typeof openingHoursOverrideSchema>;
+
 export const restaurantSchema = z.object({
   id: z.number().int(),
   name_i18n: i18nString,
@@ -27,6 +36,7 @@ export const restaurantSchema = z.object({
   menuUrl: z.url(),
   address: z.string(),
   openingHours: openingHoursSchema,
+  openingHoursOverrides: z.array(openingHoursOverrideSchema).optional(),
 }).strict();
 
 export type Restaurant = z.infer<typeof restaurantSchema>;
