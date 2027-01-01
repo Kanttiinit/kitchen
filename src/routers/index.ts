@@ -9,7 +9,7 @@ import contactRouter from './contact.ts';
 import { getRestaurantsForQuery } from './restaurant-queries.ts';
 import { areasWithRestaurantIds, areasWithRestaurants, favorites, restaurants, updates } from '../../data/data.ts';
 import { db } from '../db.ts';
-import { formatFields, formatIds, parseLanguage } from '../utils.ts';
+import { formatFields, formatIds, parseLanguage, resolveOpeningHours } from '../utils.ts';
 
 export default new Hono()
   .get('/help', (c) => c.redirect('https://github.com/Kanttiinit/kitchen'))
@@ -73,6 +73,12 @@ export default new Hono()
 
       return c.json(formatFields({
         ...restaurant,
+        openingHours: resolveOpeningHours(
+          restaurant.openingHours,
+          restaurant.specialOpeningHours,
+          c.req.query('day') ? moment(day) : undefined,
+        ),
+        specialOpeningHours: undefined,
         menus: menu
           ? [{
             day: moment(menu.day).format('YYYY-MM-DD'),
