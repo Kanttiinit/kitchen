@@ -22,13 +22,14 @@ When running the server (either via `deno run dev` or `deno test --allow-all`), 
 
 See "adding a menu parser" below if a parser for the restaurant's menu format doesn't exist yet.
 
-## Overriding opening hours
+## Special opening hours
 
-For holidays and other temporary changes, add `openingHoursOverrides` to the restaurant. Both dates are inclusive, and
-`hours: null` means closed. The API applies them to `openingHours` for today and the next six days.
+For holidays and other temporary changes, add `specialOpeningHours` (in Finnish: poikkeusaukioloajat) to the restaurant.
+Both dates are inclusive, and `hours: null` means closed. The API applies them to `openingHours` for today and the next
+six days.
 
 ```yaml
-openingHoursOverrides:
+specialOpeningHours:
   - from: '2026-12-24'
     to: '2026-12-26'
     hours: null

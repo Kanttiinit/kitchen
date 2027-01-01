@@ -1,7 +1,7 @@
 import { createMiddleware } from 'hono/factory';
 import moment from 'moment';
 
-import type { OpeningHoursOverride, Restaurant } from '../data/data.ts';
+import type { Restaurant, SpecialOpeningHours } from '../data/data.ts';
 
 export function formatIds(idString: string) {
   return (
@@ -21,16 +21,15 @@ export function formatHours(hours: [number, number] | undefined | null) {
   return `${formatHour(hours[0])} - ${formatHour(hours[1])}`;
 }
 
-// Clients show today and the next six days, so each weekday stands for its next date.
 export function resolveOpeningHours(
   openingHours: Restaurant['openingHours'],
-  overrides: OpeningHoursOverride[] = [],
+  specialHours: SpecialOpeningHours[] = [],
   today = moment(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Helsinki' })),
 ) {
   return openingHours.map((hours, i) => {
     const date = moment(today).add((i + 8 - today.isoWeekday()) % 7, 'days').format('YYYY-MM-DD');
-    const override = overrides.find((o) => o.from <= date && date <= o.to);
-    return override ? override.hours : hours;
+    const special = specialHours.find((o) => o.from <= date && date <= o.to);
+    return special ? special.hours : hours;
   });
 }
 
@@ -60,8 +59,8 @@ export function formatFields(node: unknown, lang: 'fi' | 'en'): unknown {
       const picked = lang in map ? map[lang] : (fallbackKey !== undefined ? map[fallbackKey] : null);
       output[normalizedKey] = formatFields(picked, lang);
     } else if (key === 'openingHours') {
-      output[key] = resolveOpeningHours(value as any, obj.openingHoursOverrides as any).map(formatHours);
-    } else if (key === 'openingHoursOverrides') {
+      output[key] = resolveOpeningHours(value as any, obj.specialOpeningHours as any).map(formatHours);
+    } else if (key === 'specialOpeningHours') {
       continue;
     } else {
       output[key] = formatFields(value, lang);

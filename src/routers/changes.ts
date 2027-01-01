@@ -68,8 +68,8 @@ const models = {
           .filter(([, prev, next]) => prev !== next)
           .map(([weekday, prev, next]) => `${weekday}: ${prev} -> ${next}`)
           .join('\n');
-        for (const { from, to, hours } of restaurant.openingHoursOverrides ?? []) {
-          formattedChange += `\nNot changed, override ${from} - ${to}: ${formatHours(hours) ?? 'closed'}`;
+        for (const { from, to, hours } of restaurant.specialOpeningHours ?? []) {
+          formattedChange += `\nNot changed, special hours ${from} - ${to}: ${formatHours(hours) ?? 'closed'}`;
         }
       }
 
@@ -175,10 +175,9 @@ async function createChange(dataType: 'restaurant', filter: unknown, change: unk
   }
   const modelChange = model.changeSchema.parse(change);
   const modelFilter = model.filterSchema.parse(filter);
-  // Clients send back the hours they were shown. Keep a temporary override out of the weekly hours.
   const restaurant = restaurants.find((r) => r.id === modelFilter.id);
-  if (restaurant?.openingHoursOverrides && modelChange.openingHours) {
-    const shown = resolveOpeningHours(restaurant.openingHours, restaurant.openingHoursOverrides);
+  if (restaurant?.specialOpeningHours && modelChange.openingHours) {
+    const shown = resolveOpeningHours(restaurant.openingHours, restaurant.specialOpeningHours);
     modelChange.openingHours = modelChange.openingHours.map((hours, i) =>
       formatHours(hours) === formatHours(shown[i]) ? restaurant.openingHours[i] : hours
     );
